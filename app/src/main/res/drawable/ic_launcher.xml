@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 用最兼容的 layer-list + shape 画雷达，避免 vector arc 命令在部分机型上的兼容问题 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 蓝色圆底 -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#3B6EF5" />
+        </shape>
+    </item>
+    <!-- 白色外环 -->
+    <item
+        android:top="10dp"
+        android:bottom="10dp"
+        android:left="10dp"
+        android:right="10dp">
+        <shape android:shape="oval">
+            <solid android:color="@android:color/transparent" />
+            <stroke android:color="#FFFFFF" android:width="2.5dp" />
+        </shape>
+    </item>
+    <!-- 橙色中心警示点 -->
+    <item
+        android:top="20dp"
+        android:bottom="20dp"
+        android:left="20dp"
+        android:right="20dp">
+        <shape android:shape="oval">
+            <solid android:color="#FF8A3D" />
+        </shape>
+    </item>
+</layer-list>
