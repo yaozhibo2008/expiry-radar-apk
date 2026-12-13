@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      ANDROID_HOME: ${{ env.ANDROID_HOME }}
     steps:
       - uses: actions/checkout@v4
 
@@ -18,8 +20,17 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # ubuntu-latest 已预装 Android SDK，直接用；补装缺失组件并接受许可
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$HOME/Android/Sdk}"
+          echo "SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
+          echo "y" | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          echo "sdk.dir=$SDK_ROOT" > local.properties
+          ls -la "$SDK_ROOT" | head
 
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
@@ -27,7 +38,7 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
