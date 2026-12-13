@@ -10,8 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      ANDROID_HOME: ${{ env.ANDROID_HOME }}
     steps:
       - uses: actions/checkout@v4
 
@@ -24,13 +22,16 @@ jobs:
       - name: Prepare Android SDK
         shell: bash
         run: |
-          SDK_ROOT="${ANDROID_HOME:-$HOME/Android/Sdk}"
-          echo "SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
-          echo "y" | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
-          echo "sdk.dir=$SDK_ROOT" > local.properties
-          ls -la "$SDK_ROOT" | head
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ ! -d "$SDK_ROOT" ]; then SDK_ROOT="$HOME/Android/Sdk"; fi
+          echo "SDK_ROOT=$SDK_ROOT"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          fi
+          printf 'sdk.dir=%s\n' "$SDK_ROOT" > local.properties
+          cat local.properties
 
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
